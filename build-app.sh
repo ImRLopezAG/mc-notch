@@ -22,6 +22,12 @@ mkdir -p "$APP_DIR/Contents/Resources"
 # Copy binary
 cp .build/release/mc-notch "$APP_DIR/Contents/MacOS/"
 
+# Copy icon if exists
+if [ -f "AppIcon.icns" ]; then
+    cp AppIcon.icns "$APP_DIR/Contents/Resources/"
+    echo "✓ Added app icon"
+fi
+
 # Create Info.plist
 cat > "$APP_DIR/Contents/Info.plist" << EOF
 <?xml version="1.0" encoding="UTF-8"?>
@@ -63,11 +69,15 @@ EOF
 # Create PkgInfo
 echo -n "APPL????" > "$APP_DIR/Contents/PkgInfo"
 
+# Ad-hoc sign the app (fixes "damaged" error)
+echo "Signing app..."
+codesign --force --deep --sign - "$APP_DIR"
+
 echo ""
 echo "✅ Built $APP_DIR"
 echo ""
 echo "To install:"
-echo "  mv $APP_DIR /Applications/"
+echo "  cp -r $APP_DIR /Applications/"
 echo ""
 echo "To run at login:"
 echo "  1. Open System Settings > General > Login Items"
